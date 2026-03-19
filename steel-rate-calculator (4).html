@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Steel Rate Calculator – Jalna</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;0,9..40,800&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'DM Sans',sans-serif;background:#eef2ff;color:#0d1b3e;min-height:100vh;overflow-x:hidden;}
+
+.screen{display:none;width:min(100%,960px);margin:0 auto;padding:18px 14px 110px;animation:fadeUp .3s ease;}
+.screen.active{display:block;}
+
+.hdr{background:linear-gradient(135deg,#1a56db,#1e3a8a);border-radius:16px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(15,30,80,.2);}
+.hdr::before{content:'';position:absolute;width:200px;height:200px;right:-50px;top:-70px;border-radius:50%;background:rgba(255,255,255,.07);}
+.hdr::after{content:'';position:absolute;width:120px;height:120px;right:80px;bottom:-50px;border-radius:50%;background:rgba(255,255,255,.05);}
+.hdr-eyebrow{font-size:.72rem;font-weight:700;letter-spacing:1.8px;color:#93c5fd;margin-bottom:5px;}
+.hdr-title{font-family:'DM Serif Display',serif;font-size:1.55rem;line-height:1.2;}
+.hdr-sub{margin-top:5px;font-size:.85rem;color:#bfdbfe;}
+.hdr-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;}
+.badge-free{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:5px 14px;font-size:.78rem;font-weight:700;}
+
+.card{margin-top:14px;background:#fff;border-radius:16px;box-shadow:0 6px 28px rgba(15,30,80,.09);border:1px solid #dce6ff;padding:20px;}
+
+.stitle{font-size:1rem;font-weight:800;color:#1e3a8a;margin-bottom:14px;}
+
+.auth-tabs{display:flex;gap:5px;background:#e8f0fe;padding:5px;border-radius:999px;margin-bottom:18px;}
+.auth-tabs button{flex:1;padding:9px;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:.88rem;cursor:pointer;background:transparent;color:#1e3a8a;transition:all .22s;}
+.auth-tabs button.active{background:#1a56db;color:#fff;box-shadow:0 4px 14px rgba(26,86,219,.28);}
+
+.grid{display:grid;gap:11px;}
+.g2{grid-template-columns:1fr;}
+@media(min-width:600px){.g2{grid-template-columns:1fr 1fr;}}
+label{display:block;font-size:.75rem;font-weight:700;color:#4b5a80;margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px;}
+.req{color:#dc2626;margin-left:2px;}
+input,select{width:100%;border:1.5px solid #cdd8ff;background:#f7f9ff;border-radius:10px;padding:10px 13px;font-size:.92rem;font-family:inherit;color:#0d1b3e;outline:none;transition:border-color .2s,box-shadow .2s;}
+input:focus,select:focus{border-color:#1a56db;box-shadow:0 0 0 3px rgba(26,86,219,.1);background:#fff;}
+.pw-wrap{position:relative;}
+.pw-wrap .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#4b5a80;cursor:pointer;font-size:.88rem;padding:4px;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;}
+.chip{padding:7px 14px;border-radius:999px;border:1.5px solid #c8d8ff;background:#eef3ff;color:#2952a3;font-size:.83rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;}
+.chip:hover{border-color:#1a56db;}
+.chip.on{background:#1a56db;color:#fff;border-color:#1a56db;box-shadow:0 3px 10px rgba(26,86,219,.22);}
+
+.btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 16px;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:.92rem;cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none;}
+.btn:hover{transform:translateY(-1px);}
+.btn-p{background:linear-gradient(135deg,#1a56db,#1e3a8a);color:#fff;box-shadow:0 5px 18px rgba(26,86,219,.28);}
+.btn-p:hover{box-shadow:0 8px 24px rgba(26,86,219,.36);}
+.btn-s{background:#e8f0fe;color:#1e3a8a;border:1px solid #bdd0ff;}
+.btn-s:hover{background:#d8e8ff;}
+.btn-w{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;box-shadow:0 5px 16px rgba(22,163,74,.24);}
+.btn-d{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+.btn-sm{padding:7px 13px;font-size:.8rem;width:auto;}
+
+.msg{display:none;padding:10px 13px;border-radius:9px;font-size:.84rem;font-weight:600;margin-top:10px;}
+.msg.show{display:block;}
+.msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
+.msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+
+.bnav{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(96%,580px);background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border:1px solid #d4e0ff;border-radius:999px;padding:6px;z-index:50;box-shadow:0 10px 36px rgba(10,30,80,.16);gap:5px;}
+.bnav.show{display:flex;}
+.nbtn{flex:1;padding:10px 6px;border:none;border-radius:999px;background:transparent;color:#2952a3;font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;}
+.nbtn.on{background:#1a56db;color:#fff;box-shadow:0 4px 12px rgba(26,86,219,.26);}
+.nbtn:hover:not(.on){background:#e4eeff;}
+
+.tpanel{display:none;}
+.tpanel.active{display:block;animation:fadeUp .3s ease;}
+
+.qty-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
+@media(min-width:600px){.qty-grid{grid-template-columns:repeat(4,1fr);}}
+
+.agrid{display:grid;gap:9px;margin-top:12px;}
+.a3{grid-template-columns:1fr;}
+@media(min-width:560px){.a3{grid-template-columns:1fr 1fr 1fr;}}
+.a2{grid-template-columns:1fr;}
+@media(min-width:440px){.a2{grid-template-columns:1fr 1fr;}}
+
+.inv-wrap{margin-top:14px;border:1px solid #cdd8ff;border-radius:16px;background:#fff;padding:18px;}
+.inv-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;background:#f4f8ff;border:1px solid #dce8ff;border-radius:10px;padding:12px;font-size:.84rem;}
+@media(min-width:600px){.inv-meta{grid-template-columns:repeat(5,1fr);}}
+.inv-meta strong{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.4px;color:#4b5a80;margin-bottom:2px;}
+table{width:100%;border-collapse:collapse;margin-top:13px;font-size:.86rem;}
+th,td{padding:9px 8px;border-bottom:1px solid #e4ecff;text-align:left;}
+th{color:#1e3a8a;font-size:.72rem;text-transform:uppercase;letter-spacing:.5px;font-weight:800;}
+tr:last-child td{border-bottom:none;}
+.tot-block{margin-top:13px;background:#f4f8ff;border:1px solid #d9e6ff;border-radius:10px;padding:13px;}
+.tot-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.87rem;color:#4b5a80;}
+.tot-row.grand{margin-top:9px;padding-top:9px;border-top:2px dashed #c0d0ff;font-weight:800;color:#1e3a8a;font-size:1rem;}
+
+.schip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:.76rem;font-weight:800;}
+.schip-free{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
+
+.prow{padding:10px 0;border-bottom:1px solid #eef2ff;font-size:.9rem;display:flex;gap:10px;align-items:flex-start;}
+.prow:last-child{border-bottom:none;}
+.prow strong{min-width:110px;font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;color:#4b5a80;padding-top:1px;flex-shrink:0;}
+
+.admin-scroll{overflow-x:auto;margin-top:12px;}
+.atbl{min-width:720px;font-size:.81rem;}
+.atbl th{background:#eef3ff;}
+.atbl tbody tr:nth-child(even){background:#f8fbff;}
+.atbl tbody tr:hover{background:#edf3ff;}
+.abadge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.7rem;font-weight:700;margin:1px;}
+.ab-steel{background:#dbeafe;color:#1e40af;}
+.ab-cement{background:#fef3c7;color:#92400e;}
+.ab-plumbing{background:#dcfce7;color:#14532d;}
+.ab-other{background:#f3e8ff;color:#6b21a8;}
+
+.loader{position:fixed;inset:0;background:rgba(10,20,50,.42);display:none;align-items:center;justify-content:center;z-index:99;}
+.loader.show{display:flex;}
+.spin-box{background:#fff;border-radius:14px;padding:16px 24px;display:flex;align-items:center;gap:12px;color:#1e3a8a;font-weight:800;box-shadow:0 16px 48px rgba(10,30,80,.2);}
+.spin{width:18px;height:18px;border:2.5px solid #d0dcff;border-top-color:#1a56db;border-radius:50%;animation:spin .7s linear infinite;}
+
+.hidden{display:none!important;}
+.mt{margin-top:12px;}
+.divider{height:1px;background:#e8eeff;margin:14px 0;}
+.footer-note{text-align:center;margin-top:16px;color:#4b5a80;font-size:.76rem;line-height:1.7;}
+.link-btn{display:inline-block;color:#1a56db;font-size:.84rem;font-weight:700;cursor:pointer;margin-top:8px;}
+.helper{font-size:.78rem;color:#4b5a80;margin-top:7px;}
+
+@keyframes spin{to{transform:rotate(360deg);}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+</head>
+<body>
+
+<!-- AUTH SCREEN -->
+<div id="s-auth" class="screen active">
+  <div class="hdr">
+    <p class="hdr-eyebrow">CEMENTION.COM</p>
+    <h1 class="hdr-title">Steel Rate Calculator</h1>
+    <p class="hdr-sub"><i class="fa-solid fa-location-dot"></i> Jalna &nbsp;•&nbsp; 9823064024</p>
+    <div class="hdr-row">
+      <span class="badge-free"><i class="fa-solid fa-unlock"></i> 100% Free – No Subscription</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="auth-tabs">
+      <button id="btn-login-tab" class="active" type="button">Login</button>
+      <button id="btn-reg-tab" type="button">Register</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="login-panel">
+      <h2 class="stitle">Welcome back 👋</h2>
+      <div class="grid" style="gap:11px;">
+        <div>
+          <label for="li-id">Email or Phone <span class="req">*</span></label>
+          <input id="li-id" placeholder="Enter email or phone" autocomplete="username"/>
+        </div>
+        <div>
+          <label for="li-pw">Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input id="li-pw" type="password" placeholder="Enter password" autocomplete="current-password"/>
+            <button class="eye" id="eye-li" type="button"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="mt">
+        <button class="btn btn-p" id="btn-login" type="button"><i class="fa-solid fa-right-to-bracket"></i> Login</button>
+      </div>
+      <div class="mt">
+        <button class="btn btn-s" id="btn-demo" type="button"><i class="fa-solid fa-flask"></i> Demo Login</button>
+      </div>
+      <span class="link-btn" id="lnk-forgot">Forgot password?</span>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="reg-panel" class="hidden">
+      <h2 class="stitle">Create your account</h2>
+      <p class="helper" style="margin-bottom:12px;">All fields are required to use the app.</p>
+      <div class="grid g2">
+        <div>
+          <label for="r-name">Full Name <span class="req">*</span></label>
+          <input id="r-name" placeholder="Your full name"/>
+        </div>
+        <div>
+          <label for="r-phone">Phone Number <span class="req">*</span></label>
+          <input id="r-phone" placeholder="10-digit mobile number" maxlength="10"/>
+        </div>
+        <div>
+          <label for="r-email">Email Address <span class="req">*</span></label>
+          <input id="r-email" type="email" placeholder="you@example.com"/>
+        </div>
+        <div>
+          <label for="r-shop">Shop / Business Name <span class="req">*</span></label>
+          <input id="r-shop" placeholder="Your shop or firm name"/>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="r-addr">Full Address <span class="req">*</span></label>
+          <input id="r-addr" placeholder="Area, city, PIN code"/>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label>Selling Category <span class="req">*</span>
+            <span style="font-weight:500;text-transform:none;letter-spacing:0;font-size:.73rem;color:#4b5a80;">&nbsp;(select one or more)</span>
+          </label>
+          <div class="chip-row" id="cat-chips">
+            <button class="chip" type="button" data-cat="Steel"><i class="fa-solid fa-industry"></i> Steel</button>
+            <button class="chip" type="button" data-cat="Cement"><i class="fa-solid fa-cube"></i> Cement</button>
+            <button class="chip" type="button" data-cat="Plumbing"><i class="fa-solid fa-wrench"></i> Plumbing</button>
+            <button class="chip" type="button" data-cat="Other"><i class="fa-solid fa-box"></i> Other</button>
+          </div>
+        </div>
+        <div style="grid-column:1/-1;">
+          <label for="r-pw">Password <span class="req">*</span></label>
+          <div class="pw-wrap">
+            <input id="r-pw" type="password" placeholder="Create a password (min 6 chars)"/>
+            <button class="eye" id="eye-reg" type="button"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="mt">
+        <button class="btn btn-p" id="btn-register" type="button"><i class="fa-solid fa-user-plus"></i> Register &amp; Start Free</button>
+      </div>
+    </div>
+
+    <div id="auth-msg" class="msg"></div>
+    <p class="helper" style="margin-top:10px;">Your data is saved securely. Contact support for help.</p>
+  </div>
+  <p class="footer-note">Steel Rate Calculator – Jalna &nbsp;•&nbsp; cemention.com &nbsp;•&nbsp; 9823064024 &nbsp;•&nbsp; kushaljain1089@gmail.com</p>
+</div>
+
+<!-- DASHBOARD SCREEN -->
+<div id="s-dash" class="screen">
+  <div class="hdr">
+    <p class="hdr-eyebrow">CEMENTION.COM</p>
+    <h1 class="hdr-title">Steel Rate Calculator</h1>
+    <p class="hdr-sub"><i class="fa-solid fa-location-dot"></i> Jalna &nbsp;•&nbsp; 9823064024</p>
+    <div class="hdr-row">
+      <span class="schip schip-free"><i class="fa-solid fa-unlock"></i> Free Access</span>
+      <button class="btn btn-s btn-sm" id="btn-logout-top" type="button" style="margin-top:0;"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </div>
+
+  <!-- CALCULATOR TAB -->
+  <div id="tp-calc" class="tpanel active">
+    <div class="card">
+      <h3 class="stitle">Calculator</h3>
+      <div>
+        <label>Invoice Mode</label>
+        <div class="chip-row" id="mode-chips">
+          <button class="chip on" type="button" data-mode="with_bill">With Bill (GST)</button>
+          <button class="chip" type="button" data-mode="without_bill">Without Bill</button>
+        </div>
+      </div>
+      <div class="grid g2" style="margin-top:13px;">
+        <div><label for="c-name">Customer Name</label><input id="c-name" placeholder="Customer name"/></div>
+        <div><label for="c-phone">Phone Number</label><input id="c-phone" placeholder="Phone number"/></div>
+        <div><label for="c-date">Invoice Date</label><input id="c-date" type="date"/></div>
+        <div><label for="c-invno">Invoice Number</label><input id="c-invno" placeholder="INV-001"/></div>
+        <div><label for="c-veh">Vehicle Number</label><input id="c-veh" placeholder="MH-21-AB-1234"/></div>
+        <div><label for="c-rate">Basic Rate (&#8377; per ton)</label><input id="c-rate" type="number" min="0" step="1" placeholder="52000"/></div>
+      </div>
+      <div style="margin-top:13px;">
+        <label>Cash Discount (CD)</label>
+        <div class="chip-row" id="disc-chips">
+          <button class="chip" type="button" data-disc="-0.01">-1%</button>
+          <button class="chip on" type="button" data-disc="0">0%</button>
+          <button class="chip" type="button" data-disc="-0.015">-1.5%</button>
+        </div>
+      </div>
+      <div style="margin-top:13px;">
+        <label>Quantity (tons – up to 3 decimals)</label>
+        <div class="qty-grid" style="margin-top:8px;">
+          <div><label for="q6">6mm</label><input id="q6" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q8">8mm</label><input id="q8" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q10">10mm</label><input id="q10" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q12">12mm</label><input id="q12" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q16">16mm</label><input id="q16" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q20">20mm</label><input id="q20" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q25">25mm</label><input id="q25" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+          <div><label for="q32">32mm</label><input id="q32" type="number" min="0" step="0.001" placeholder="0.000"/></div>
+        </div>
+      </div>
+      <div class="agrid a3">
+        <button class="btn btn-p" id="btn-calc" type="button"><i class="fa-solid fa-calculator"></i> Calculate</button>
+        <button class="btn btn-s" id="btn-pdf" type="button"><i class="fa-solid fa-print"></i> Print / Save PDF</button>
+        <button class="btn btn-s" id="btn-clear" type="button"><i class="fa-solid fa-rotate-left"></i> Clear</button>
+      </div>
+      <div id="calc-msg" class="msg"></div>
+    </div>
+
+    <!-- INVOICE OUTPUT -->
+    <div id="inv-card" class="inv-wrap hidden">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:8px;">
+        <div>
+          <h3 style="font-family:'DM Serif Display',serif;font-size:1.15rem;color:#1e3a8a;">Steel Rate Calculator – Jalna</h3>
+          <p style="color:#4b5a80;font-size:.82rem;margin-top:3px;">cemention.com &nbsp;|&nbsp; 9823064024</p>
+        </div>
+        <span id="inv-mode-lbl" class="schip schip-free" style="font-size:.74rem;">With Bill</span>
+      </div>
+      <div class="inv-meta">
+        <div><strong>Customer</strong><span id="iv-name">-</span></div>
+        <div><strong>Phone</strong><span id="iv-phone">-</span></div>
+        <div><strong>Invoice No</strong><span id="iv-no">-</span></div>
+        <div><strong>Date</strong><span id="iv-date">-</span></div>
+        <div><strong>Vehicle</strong><span id="iv-veh">-</span></div>
+      </div>
+      <table>
+        <thead><tr><th>Size</th><th>Qty (Tons)</th><th>Rate/Ton (&#8377;)</th><th>Amount (&#8377;)</th></tr></thead>
+        <tbody id="inv-tbody"></tbody>
+      </table>
+      <div id="tot-bill" class="tot-block hidden">
+        <div class="tot-row"><span>Sub Total</span><span id="tv-sub">&#8377;0</span></div>
+        <div class="tot-row"><span>GST @18%</span><span id="tv-gst">&#8377;0</span></div>
+        <div class="tot-row"><span>CGST @9%</span><span id="tv-cgst">&#8377;0</span></div>
+        <div class="tot-row"><span>SGST @9%</span><span id="tv-sgst">&#8377;0</span></div>
+        <div class="tot-row"><span id="tv-disc-lbl">CD 0%</span><span id="tv-disc">&#8377;0</span></div>
+        <div class="tot-row grand"><span>Grand Total</span><span id="tv-grand">&#8377;0</span></div>
+      </div>
+      <div id="tot-nobill" class="tot-block hidden">
+        <div class="tot-row grand"><span>Grand Total</span><span id="tv-grand2">&#8377;0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROFILE TAB -->
+  <div id="tp-profile" class="tpanel">
+    <div class="card">
+      <h3 class="stitle">My Profile</h3>
+      <div id="profile-body"></div>
+      <div class="divider"></div>
+      <button class="btn btn-s" id="btn-logout-profile" type="button"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </div>
+
+  <!-- SETTINGS TAB -->
+  <div id="tp-settings" class="tpanel">
+    <div class="card">
+      <h3 class="stitle">Settings &amp; Support</h3>
+      <div class="prow"><strong>App</strong>Steel Rate Calculator – Jalna v1.0</div>
+      <div class="prow"><strong>Website</strong>cemention.com</div>
+      <div class="prow"><strong>Phone</strong>9823064024</div>
+      <div class="prow"><strong>Email</strong>kushaljain1089@gmail.com</div>
+      <div class="agrid a2" style="margin-top:14px;">
+        <a class="btn btn-w" href="https://wa.me/919823064024" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support</a>
+        <a class="btn btn-s" href="mailto:kushaljain1089@gmail.com"><i class="fa-solid fa-envelope"></i> Email Support</a>
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:.79rem;color:#4b5a80;"><i class="fa-solid fa-unlock" style="color:#065f46;"></i>&nbsp; This app is completely free. No subscription required ever.</p>
+    </div>
+    <p class="footer-note">Steel Rate Calculator – Jalna &nbsp;•&nbsp; cemention.com &nbsp;•&nbsp; 9823064024 &nbsp;•&nbsp; kushaljain1089@gmail.com</p>
+  </div>
+
+  <!-- ADMIN TAB -->
+  <div id="tp-admin" class="tpanel">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <h3 class="stitle" style="margin-bottom:0;">Admin Panel – Registered Users</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-s btn-sm" id="btn-export" type="button"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+          <button class="btn btn-d btn-sm" id="btn-admin-clear" type="button"><i class="fa-solid fa-trash"></i> Clear All</button>
+        </div>
+      </div>
+      <p style="font-size:.82rem;color:#4b5a80;margin-bottom:10px;">Total registered users: <strong id="admin-count">0</strong></p>
+      <div class="admin-scroll">
+        <table class="atbl">
+          <thead>
+            <tr>
+              <th>#</th><th>Name</th><th>Phone</th><th>Email</th>
+              <th>Shop</th><th>Address</th><th>Category</th><th>Registered</th>
+            </tr>
+          </thead>
+          <tbody id="admin-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<nav id="bnav" class="bnav">
+  <button class="nbtn on"  type="button" data-tab="calc"><i class="fa-solid fa-calculator"></i> Calculator</button>
+  <button class="nbtn"     type="button" data-tab="profile"><i class="fa-solid fa-user"></i> Profile</button>
+  <button class="nbtn"     type="button" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+  <button class="nbtn hidden" type="button" id="nbtn-admin" data-tab="admin"><i class="fa-solid fa-shield-halved"></i> Admin</button>
+</nav>
+
+<!-- LOADER -->
+<div id="loader" class="loader">
+  <div class="spin-box"><div class="spin"></div><span>Please wait...</span></div>
+</div>
+
+<script>
+// ── CONFIG ────────────────────────────────────────────────────
+const ADMIN_EMAIL    = 'kushaljain1089@gmail.com';
+const ADMIN_PASSWORD = 'Admin@Cemention2024';
+const KEY_USERS      = 'src_users_v3';
+const KEY_SESSION    = 'src_session_v3';
+const SIZE_ADDONS    = {6:8500,8:6500,10:5500,12:5500,16:5500,20:5500,25:5500,32:6500};
+const SIZES          = [6,8,10,12,16,20,25,32];
+const LOAD_CHG       = 160;
+
+// ── STATE ─────────────────────────────────────────────────────
+let invoiceMode  = 'with_bill';
+let discountRate = 0;
+let currentTab   = 'calc';
+let lastResult   = null;
+
+// ── HELPERS ───────────────────────────────────────────────────
+const el = id => document.getElementById(id);
+const rupee = v => '&#8377;' + Math.round(v).toLocaleString('en-IN');
+const rupeeStr = v => '₹' + Math.round(v).toLocaleString('en-IN');
+
+function todayISO(){
+  const d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function fmtDate(iso){
+  if(!iso) return '-';
+  const d=new Date(iso);
+  return isNaN(d)?'-':d.toLocaleDateString('en-GB');
+}
+function showLoader(){ el('loader').classList.add('show'); }
+function hideLoader(){ el('loader').classList.remove('show'); }
+function go(fn,delay=700){ showLoader(); setTimeout(()=>{ fn(); hideLoader(); },delay); }
+
+function readUsers(){
+  try{ return JSON.parse(localStorage.getItem(KEY_USERS)||'[]'); }catch{ return []; }
+}
+function saveUsers(arr){ localStorage.setItem(KEY_USERS,JSON.stringify(arr)); }
+function getSession(){
+  const email=localStorage.getItem(KEY_SESSION);
+  if(!email) return null;
+  return readUsers().find(u=>u.email===email)||null;
+}
+function setSession(email){ localStorage.setItem(KEY_SESSION,email); }
+function clearSession(){ localStorage.removeItem(KEY_SESSION); }
+
+function showMsg(id,text,type){
+  const e=el(id);
+  e.textContent=text;
+  e.className='msg show '+(type==='ok'?'ok':'err');
+}
+function clearMsg(id){ el(id).className='msg'; el(id).textContent=''; }
+
+// ── SCREENS ───────────────────────────────────────────────────
+function showScreen(name){
+  el('s-auth').classList.toggle('active',name==='auth');
+  el('s-dash').classList.toggle('active',name==='dash');
+  el('bnav').classList.toggle('show',name==='dash');
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function setTab(tab){
+  currentTab=tab;
+  ['calc','profile','settings','admin'].forEach(t=>{
+    const p=el('tp-'+t);
+    if(p) p.classList.toggle('active',t===tab);
+  });
+  document.querySelectorAll('.nbtn').forEach(b=>{
+    b.classList.toggle('on',b.dataset.tab===tab);
+  });
+}
+
+// ── ROUTE ─────────────────────────────────────────────────────
+function route(){
+  const user=getSession();
+  if(!user){ showScreen('auth'); return; }
+
+  const isAdmin=(user.email===ADMIN_EMAIL);
+  showScreen('dash');
+
+  // Admin nav visibility — ONLY for admin email
+  const adminBtn=el('nbtn-admin');
+  if(isAdmin){
+    adminBtn.classList.remove('hidden');
+  } else {
+    adminBtn.classList.add('hidden');
+    if(currentTab==='admin') currentTab='calc';
+  }
+
+  setTab(currentTab);
+  buildProfile(user,isAdmin);
+  if(isAdmin) buildAdminTable();
+}
+
+// ── LOGOUT ────────────────────────────────────────────────────
+function logout(){
+  clearSession();
+  currentTab='calc';
+  el('nbtn-admin').classList.add('hidden');
+  showScreen('auth');
+  setAuthPanel('login');
+}
+el('btn-logout-top').addEventListener('click',logout);
+el('btn-logout-profile').addEventListener('click',logout);
+
+// ── AUTH PANEL ────────────────────────────────────────────────
+function setAuthPanel(mode){
+  const isLogin=(mode==='login');
+  el('btn-login-tab').classList.toggle('active',isLogin);
+  el('btn-reg-tab').classList.toggle('active',!isLogin);
+  el('login-panel').classList.toggle('hidden',!isLogin);
+  el('reg-panel').classList.toggle('hidden',isLogin);
+  clearMsg('auth-msg');
+}
+el('btn-login-tab').addEventListener('click',()=>setAuthPanel('login'));
+el('btn-reg-tab').addEventListener('click',()=>setAuthPanel('register'));
+
+// ── PASSWORD EYE ──────────────────────────────────────────────
+function eyeToggle(inputId,btnId){
+  const inp=el(inputId),btn=el(btnId);
+  const hide=(inp.type==='password');
+  inp.type=hide?'text':'password';
+  btn.innerHTML=hide?'<i class="fa-regular fa-eye-slash"></i>':'<i class="fa-regular fa-eye"></i>';
+}
+el('eye-li').addEventListener('click',()=>eyeToggle('li-pw','eye-li'));
+el('eye-reg').addEventListener('click',()=>eyeToggle('r-pw','eye-reg'));
+
+// ── CATEGORY CHIPS (multi-select) ─────────────────────────────
+document.querySelectorAll('#cat-chips .chip').forEach(btn=>{
+  btn.addEventListener('click',()=>btn.classList.toggle('on'));
+});
+function getSelectedCats(){
+  return [...document.querySelectorAll('#cat-chips .chip.on')].map(b=>b.dataset.cat);
+}
+function resetCatChips(){
+  document.querySelectorAll('#cat-chips .chip').forEach(b=>b.classList.remove('on'));
+}
+
+// ── LOGIN ─────────────────────────────────────────────────────
+el('btn-login').addEventListener('click',()=>{
+  clearMsg('auth-msg');
+  const identifier=el('li-id').value.trim();
+  const password=el('li-pw').value;
+  if(!identifier||!password){ showMsg('auth-msg','Please enter email/phone and password.','err'); return; }
+
+  // Admin check
+  if(identifier===ADMIN_EMAIL && password===ADMIN_PASSWORD){
+    let users=readUsers();
+    if(!users.find(u=>u.email===ADMIN_EMAIL)){
+      users.push({
+        name:'Admin',email:ADMIN_EMAIL,phone:'9823064024',
+        shop:'cemention.com',address:'Jalna, Maharashtra',
+        category:'Admin',password:ADMIN_PASSWORD,
+        registeredAt:new Date().toISOString()
+      });
+      saveUsers(users);
+    }
+    setSession(ADMIN_EMAIL);
+    go(()=>{ route(); });
+    return;
+  }
+
+  // Wrong admin password attempt
+  if(identifier===ADMIN_EMAIL && password!==ADMIN_PASSWORD){
+    go(()=>{ showMsg('auth-msg','Wrong password.','err'); });
+    return;
+  }
+
+  // Regular user login
+  go(()=>{
+    const users=readUsers();
+    const user=users.find(u=>
+      (u.email===identifier||u.phone===identifier) && u.password===password
+    );
+    if(!user){ showMsg('auth-msg','Wrong email/phone or password.','err'); return; }
+    setSession(user.email);
+    route();
+  });
+});
+
+// ── DEMO LOGIN ────────────────────────────────────────────────
+el('btn-demo').addEventListener('click',()=>{
+  let users=readUsers();
+  if(!users.find(u=>u.email==='demo@cemention.com')){
+    users.push({
+      name:'Demo Dealer',email:'demo@cemention.com',phone:'9999999999',
+      shop:'Demo Steel Traders',address:'Jalna, Maharashtra 431203',
+      category:'Steel',password:'Demo@123',
+      registeredAt:new Date().toISOString()
+    });
+    saveUsers(users);
+  }
+  el('li-id').value='demo@cemention.com';
+  el('li-pw').value='Demo@123';
+  showMsg('auth-msg','Demo credentials filled. Click Login.','ok');
+});
+
+// ── FORGOT PASSWORD ───────────────────────────────────────────
+el('lnk-forgot').addEventListener('click',()=>{
+  const id=el('li-id').value.trim();
+  if(!id){ showMsg('auth-msg','Enter your email or phone first.','err'); return; }
+  const user=readUsers().find(u=>u.email===id||u.phone===id);
+  if(!user){ showMsg('auth-msg','No account found. Please register.','err'); return; }
+  const p=user.password;
+  const masked=p[0]+'*'.repeat(Math.max(p.length-2,1))+p[p.length-1];
+  showMsg('auth-msg','Password hint: '+masked+'. Contact support for full reset.','ok');
+});
+
+// ── REGISTER ──────────────────────────────────────────────────
+el('btn-register').addEventListener('click',()=>{
+  clearMsg('auth-msg');
+  const name  = el('r-name').value.trim();
+  const phone = el('r-phone').value.trim();
+  const email = el('r-email').value.trim().toLowerCase();
+  const shop  = el('r-shop').value.trim();
+  const addr  = el('r-addr').value.trim();
+  const cats  = getSelectedCats();
+  const pw    = el('r-pw').value;
+
+  if(!name)           { showMsg('auth-msg','Full Name is required.','err'); return; }
+  if(!phone)          { showMsg('auth-msg','Phone number is required.','err'); return; }
+  if(!/^\d{10}$/.test(phone)){ showMsg('auth-msg','Phone must be exactly 10 digits.','err'); return; }
+  if(!email)          { showMsg('auth-msg','Email address is required.','err'); return; }
+  if(!shop)           { showMsg('auth-msg','Shop / Business name is required.','err'); return; }
+  if(!addr)           { showMsg('auth-msg','Address is required.','err'); return; }
+  if(cats.length===0) { showMsg('auth-msg','Please select at least one selling category.','err'); return; }
+  if(!pw)             { showMsg('auth-msg','Password is required.','err'); return; }
+  if(pw.length<6)     { showMsg('auth-msg','Password must be at least 6 characters.','err'); return; }
+
+  go(()=>{
+    const users=readUsers();
+    if(users.find(u=>u.email===email)){
+      showMsg('auth-msg','This email is already registered. Please login.','err'); return;
+    }
+    if(users.find(u=>u.phone===phone)){
+      showMsg('auth-msg','This phone is already registered. Please login.','err'); return;
+    }
+    const newUser={
+      name,phone,email,shop,
+      address:addr,
+      category:cats.join(', '),
+      password:pw,
+      registeredAt:new Date().toISOString()
+    };
+    users.push(newUser);
+    saveUsers(users);
+    setSession(email);
+    ['r-name','r-phone','r-email','r-shop','r-addr','r-pw'].forEach(id=>el(id).value='');
+    resetCatChips();
+    route();
+  },900);
+});
+
+// ── NAV BUTTONS ───────────────────────────────────────────────
+document.querySelectorAll('.nbtn').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const tab=btn.dataset.tab;
+    if(tab==='admin'){
+      const u=getSession();
+      if(!u||u.email!==ADMIN_EMAIL) return; // block non-admin
+      buildAdminTable();
+    }
+    setTab(tab);
+  });
+});
+
+// ── PROFILE ───────────────────────────────────────────────────
+function buildProfile(user,isAdmin){
+  const rows=[
+    ['Name',          user.name||'-'],
+    ['Phone',         user.phone||'-'],
+    ['Email',         user.email||'-'],
+    ['Shop',          user.shop||'-'],
+    ['Address',       user.address||'-'],
+    ['Category',      user.category||'-'],
+    ['Registered On', fmtDate(user.registeredAt)],
+    ['Access',        '<span class="schip schip-free"><i class="fa-solid fa-unlock"></i> Free – Lifetime</span>'],
+  ];
+  if(isAdmin) rows.push(['Role','<strong style="color:#1e3a8a;">Administrator</strong>']);
+  el('profile-body').innerHTML=rows.map(([k,v])=>
+    `<div class="prow"><strong>${k}</strong><span>${v}</span></div>`
+  ).join('');
+}
+
+// ── ADMIN TABLE ───────────────────────────────────────────────
+function catBadges(cat){
+  if(!cat||cat==='Admin') return '<span class="abadge ab-other">Admin</span>';
+  return cat.split(',').map(c=>{
+    const t=c.trim().toLowerCase();
+    const cls=['steel','cement','plumbing'].includes(t)?'ab-'+t:'ab-other';
+    return `<span class="abadge ${cls}">${c.trim()}</span>`;
+  }).join(' ');
+}
+
+function buildAdminTable(){
+  const users=readUsers().filter(u=>u.email!==ADMIN_EMAIL);
+  el('admin-count').textContent=users.length;
+  if(!users.length){
+    el('admin-tbody').innerHTML='<tr><td colspan="8" style="text-align:center;color:#4b5a80;padding:20px;">No registered users yet.</td></tr>';
+    return;
+  }
+  el('admin-tbody').innerHTML=users.map((u,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td>${u.name||'-'}</td>
+      <td>${u.phone||'-'}</td>
+      <td>${u.email||'-'}</td>
+      <td>${u.shop||'-'}</td>
+      <td>${u.address||'-'}</td>
+      <td>${catBadges(u.category)}</td>
+      <td>${fmtDate(u.registeredAt)}</td>
+    </tr>
+  `).join('');
+}
+
+el('btn-export').addEventListener('click',()=>{
+  const users=readUsers().filter(u=>u.email!==ADMIN_EMAIL);
+  if(!users.length){ alert('No users to export.'); return; }
+  const hdr=['#','Name','Phone','Email','Shop','Address','Category','Registered'];
+  const rows=users.map((u,i)=>[i+1,u.name,u.phone,u.email,u.shop,u.address,u.category,fmtDate(u.registeredAt)]);
+  const csv=[hdr,...rows].map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
+  a.download='SteelCalc_Users_'+todayISO()+'.csv';
+  a.click();
+});
+
+el('btn-admin-clear').addEventListener('click',()=>{
+  if(!confirm('Delete ALL user data? This cannot be undone.')) return;
+  const admin=readUsers().find(u=>u.email===ADMIN_EMAIL);
+  saveUsers(admin?[admin]:[]);
+  buildAdminTable();
+});
+
+// ── MODE & DISCOUNT CHIPS ─────────────────────────────────────
+document.querySelectorAll('#mode-chips .chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    invoiceMode=btn.dataset.mode;
+    document.querySelectorAll('#mode-chips .chip').forEach(b=>b.classList.toggle('on',b===btn));
+  });
+});
+document.querySelectorAll('#disc-chips .chip').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    discountRate=Number(btn.dataset.disc);
+    document.querySelectorAll('#disc-chips .chip').forEach(b=>b.classList.toggle('on',b===btn));
+  });
+});
+
+// ── CALCULATE ─────────────────────────────────────────────────
+function getDiscLabel(){
+  if(discountRate===-0.01)  return 'CD -1%';
+  if(discountRate===-0.015) return 'CD -1.5%';
+  return 'CD 0%';
+}
+function discStr(v){
+  if(v<0) return '-'+rupeeStr(Math.abs(v));
+  if(v>0) return '+'+rupeeStr(v);
+  return rupeeStr(0);
+}
+
+function computeInvoice(){
+  const basic=Number(el('c-rate').value||0);
+  if(basic<=0){ showMsg('calc-msg','Please enter a valid Basic Rate.','err'); return null; }
+
+  const items=[];
+  let subT=0,gstT=0,discT=0,grandT=0;
+
+  SIZES.forEach(sz=>{
+    const qty=Number(el('q'+sz).value||0);
+    if(!qty||qty<=0) return;
+    const addon=SIZE_ADDONS[sz];
+    const offset=(invoiceMode==='without_bill')?-3500:0;
+    const base=basic+addon+LOAD_CHG+offset;
+    const withGst=base*1.18;
+    const dpt=withGst*discountRate;
+    const rate=Math.round(withGst+dpt);
+    const amount=Math.round(rate*qty);
+    items.push({sz,qty:qty.toFixed(3),rate,amount});
+    subT  += base*qty;
+    gstT  += (withGst-base)*qty;
+    discT += dpt*qty;
+    grandT+= amount;
+  });
+
+  if(!items.length){ showMsg('calc-msg','Enter quantity for at least one size.','err'); return null; }
+  clearMsg('calc-msg');
+  return {
+    mode:invoiceMode, discountRate, discLabel:getDiscLabel(),
+    customerName:  el('c-name').value.trim()  ||'Walk-in Customer',
+    customerPhone: el('c-phone').value.trim() ||'-',
+    invoiceDate:   el('c-date').value         ||todayISO(),
+    invoiceNumber: el('c-invno').value.trim() ||'-',
+    vehicleNumber: el('c-veh').value.trim()   ||'-',
+    items,
+    totals:{
+      subTotal:  Math.round(subT),
+      gstTotal:  Math.round(gstT),
+      discTotal: Math.round(discT),
+      grandTotal:Math.round(grandT)
+    }
+  };
+}
+
+function renderInvoice(r){
+  el('inv-card').classList.remove('hidden');
+  el('iv-name').textContent  = r.customerName;
+  el('iv-phone').textContent = r.customerPhone;
+  el('iv-no').textContent    = r.invoiceNumber;
+  el('iv-date').textContent  = fmtDate(r.invoiceDate);
+  el('iv-veh').textContent   = r.vehicleNumber;
+  el('inv-mode-lbl').textContent = r.mode==='with_bill'?'With Bill (GST)':'Without Bill';
+
+  el('inv-tbody').innerHTML=r.items.map(it=>`
+    <tr>
+      <td>${it.sz}mm</td>
+      <td>${it.qty}</td>
+      <td>${rupeeStr(it.rate)}</td>
+      <td>${rupeeStr(it.amount)}</td>
+    </tr>`).join('');
+
+  if(r.mode==='with_bill'){
+    el('tot-bill').classList.remove('hidden');
+    el('tot-nobill').classList.add('hidden');
+    el('tv-sub').textContent      = rupeeStr(r.totals.subTotal);
+    el('tv-gst').textContent      = rupeeStr(r.totals.gstTotal);
+    el('tv-cgst').textContent     = rupeeStr(r.totals.gstTotal/2);
+    el('tv-sgst').textContent     = rupeeStr(r.totals.gstTotal/2);
+    el('tv-disc-lbl').textContent = r.discLabel;
+    el('tv-disc').textContent     = discStr(r.totals.discTotal);
+    el('tv-grand').textContent    = rupeeStr(r.totals.grandTotal);
+  } else {
+    el('tot-bill').classList.add('hidden');
+    el('tot-nobill').classList.remove('hidden');
+    el('tv-grand2').textContent   = rupeeStr(r.totals.grandTotal);
+  }
+}
+
+el('btn-calc').addEventListener('click',()=>{
+  go(()=>{
+    const r=computeInvoice();
+    if(!r) return;
+    lastResult=r;
+    renderInvoice(r);
+    showMsg('calc-msg','Calculated successfully.','ok');
+  });
+});
+
+// ── PRINT / SAVE PDF ──────────────────────────────────────────
+el('btn-pdf').addEventListener('click',()=>{
+  if(!lastResult){ showMsg('calc-msg','Please calculate first.','err'); return; }
+  const r=lastResult;
+
+  const rows=r.items.map(it=>`
+    <tr>
+      <td>${it.sz}mm</td>
+      <td style="text-align:center;">${it.qty}</td>
+      <td style="text-align:right;">&#8377;${Number(it.rate).toLocaleString('en-IN')}</td>
+      <td style="text-align:right;">&#8377;${Number(it.amount).toLocaleString('en-IN')}</td>
+    </tr>`).join('');
+
+  let totHtml='';
+  if(r.mode==='with_bill'){
+    const d=r.totals.discTotal;
+    const ds=d<0?'-&#8377;'+Math.abs(Math.round(d)).toLocaleString('en-IN')
+            :d>0?'+&#8377;'+Math.round(d).toLocaleString('en-IN'):'&#8377;0';
+    totHtml=`<table class="tt">
+      <tr><td>Sub Total</td><td>&#8377;${Math.round(r.totals.subTotal).toLocaleString('en-IN')}</td></tr>
+      <tr><td>GST @18%</td><td>&#8377;${Math.round(r.totals.gstTotal).toLocaleString('en-IN')}</td></tr>
+      <tr><td>CGST @9%</td><td>&#8377;${Math.round(r.totals.gstTotal/2).toLocaleString('en-IN')}</td></tr>
+      <tr><td>SGST @9%</td><td>&#8377;${Math.round(r.totals.gstTotal/2).toLocaleString('en-IN')}</td></tr>
+      <tr><td>${r.discLabel}</td><td>${ds}</td></tr>
+      <tr class="grand"><td>Grand Total</td><td>&#8377;${Math.round(r.totals.grandTotal).toLocaleString('en-IN')}</td></tr>
+    </table>`;
+  } else {
+    totHtml=`<table class="tt">
+      <tr class="grand"><td>Grand Total</td><td>&#8377;${Math.round(r.totals.grandTotal).toLocaleString('en-IN')}</td></tr>
+    </table>`;
+  }
+
+  const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
+<title>Invoice &#8211; ${r.customerName}</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:Arial,Helvetica,sans-serif;font-size:13px;color:#0d1b3e;padding:30px 36px;background:#fff;}
+.hdr{background:#1a56db;color:#fff;border-radius:10px;padding:18px 22px;margin-bottom:18px;}
+.hdr h1{font-size:18px;font-weight:800;margin-bottom:4px;}
+.hdr p{font-size:12px;opacity:.85;}
+.bdg{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:20px;padding:3px 12px;font-size:11px;font-weight:700;margin-top:8px;}
+.meta{display:flex;flex-wrap:wrap;background:#f0f5ff;border:1px solid #cdd8ff;border-radius:8px;padding:12px;margin-bottom:16px;}
+.mc{flex:1;min-width:110px;padding:4px 8px;}
+.mc b{display:block;font-size:10px;text-transform:uppercase;letter-spacing:.4px;color:#4b5a80;margin-bottom:2px;}
+table.it{width:100%;border-collapse:collapse;margin-bottom:16px;}
+table.it th{background:#1e3a8a;color:#fff;padding:9px 8px;font-size:11px;text-transform:uppercase;letter-spacing:.4px;text-align:left;}
+table.it th:nth-child(2){text-align:center;}
+table.it th:nth-child(3),table.it th:nth-child(4){text-align:right;}
+table.it td{padding:9px 8px;border-bottom:1px solid #e4ecff;}
+table.it tbody tr:nth-child(even){background:#f6f9ff;}
+table.tt{width:50%;margin-left:auto;border-collapse:collapse;border:1px solid #cdd8ff;overflow:hidden;}
+table.tt td{padding:8px 14px;font-size:12px;color:#4b5a80;border-bottom:1px solid #e4ecff;}
+table.tt td:last-child{text-align:right;font-weight:600;color:#0d1b3e;}
+table.tt tr.grand td{background:#1a56db;color:#fff!important;font-size:14px;font-weight:800;padding:10px 14px;border:none;}
+.foot{margin-top:28px;padding-top:12px;border-top:1px solid #e4ecff;text-align:center;font-size:11px;color:#4b5a80;}
+@media print{body{padding:16px;}@page{margin:10mm;size:A4;}}
+</style></head><body>
+<div class="hdr">
+  <h1>Steel Rate Calculator &#8211; Jalna</h1>
+  <p>cemention.com &nbsp;|&nbsp; 9823064024 &nbsp;|&nbsp; kushaljain1089@gmail.com</p>
+  <span class="bdg">${r.mode==='with_bill'?'With Bill &#8211; GST Invoice':'Without Bill'}</span>
+</div>
+<div class="meta">
+  <div class="mc"><b>Customer</b>${r.customerName}</div>
+  <div class="mc"><b>Phone</b>${r.customerPhone}</div>
+  <div class="mc"><b>Invoice No</b>${r.invoiceNumber}</div>
+  <div class="mc"><b>Date</b>${fmtDate(r.invoiceDate)}</div>
+  <div class="mc"><b>Vehicle</b>${r.vehicleNumber}</div>
+</div>
+<table class="it">
+  <thead><tr><th>Size</th><th>Qty (Tons)</th><th>Rate / Ton (&#8377;)</th><th>Amount (&#8377;)</th></tr></thead>
+  <tbody>${rows}</tbody>
+</table>
+${totHtml}
+<div class="foot">Steel Rate Calculator &#8211; Jalna &nbsp;&#8226;&nbsp; cemention.com &nbsp;&#8226;&nbsp; 9823064024 &nbsp;&#8226;&nbsp; kushaljain1089@gmail.com</div>
+</body></html>`;
+
+  const w=window.open('','_blank','width=820,height=720');
+  if(!w){ alert('Please allow popups for this site to print invoices.'); return; }
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+  w.focus();
+  setTimeout(()=>w.print(),700);
+});
+
+// ── CLEAR ─────────────────────────────────────────────────────
+el('btn-clear').addEventListener('click',()=>{
+  ['c-name','c-phone','c-invno','c-veh','c-rate'].forEach(id=>el(id).value='');
+  el('c-date').value=todayISO();
+  SIZES.forEach(sz=>el('q'+sz).value='');
+  el('inv-card').classList.add('hidden');
+  clearMsg('calc-msg');
+  lastResult=null;
+});
+
+// ── INIT ──────────────────────────────────────────────────────
+el('c-date').value=todayISO();
+setAuthPanel('login');
+route();
+</script>
+</body>
+</html>
