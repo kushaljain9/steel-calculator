@@ -8,13 +8,32 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,600;0,9..40,700;0,9..40,800&family=DM+Serif+Display&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous"/>
+
+<!-- ════════════════════════════════════════════════════════
+     FIREBASE SDK  (v10 modular — compat build for simplicity)
+     ════════════════════════════════════════════════════════ -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
 <style>
 *{box-sizing:border-box;margin:0;padding:0;}
 body{font-family:'DM Sans',sans-serif;background:#eef2ff;color:#0d1b3e;min-height:100vh;overflow-x:hidden;}
 
+/* ── SCREENS ── */
 .screen{display:none;width:min(100%,960px);margin:0 auto;padding:18px 14px 110px;animation:fadeUp .3s ease;}
 .screen.active{display:block;}
 
+/* ── SETUP SCREEN ── */
+#s-setup .setup-box{background:#fff;border-radius:16px;border:2px dashed #93c5fd;padding:28px 22px;margin-top:16px;}
+.setup-step{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px;}
+.setup-num{min-width:32px;height:32px;border-radius:50%;background:#1a56db;color:#fff;font-weight:800;font-size:.88rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.setup-text h4{font-size:.95rem;font-weight:700;color:#1e3a8a;margin-bottom:4px;}
+.setup-text p{font-size:.82rem;color:#4b5a80;line-height:1.6;}
+.setup-text code{background:#f0f4ff;border:1px solid #cdd8ff;border-radius:5px;padding:2px 7px;font-size:.8rem;color:#1a56db;font-family:monospace;word-break:break-all;}
+.setup-text .copy-btn{background:#e8f0fe;border:1px solid #bdd0ff;border-radius:6px;padding:3px 10px;font-size:.75rem;font-weight:700;color:#1e3a8a;cursor:pointer;margin-left:6px;font-family:inherit;}
+.setup-text .copy-btn:hover{background:#d0e4ff;}
+
+/* ── HEADER ── */
 .hdr{background:linear-gradient(135deg,#1a56db,#1e3a8a);border-radius:16px;padding:22px 20px;color:#fff;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(15,30,80,.2);}
 .hdr::before{content:'';position:absolute;width:200px;height:200px;right:-50px;top:-70px;border-radius:50%;background:rgba(255,255,255,.07);}
 .hdr::after{content:'';position:absolute;width:120px;height:120px;right:80px;bottom:-50px;border-radius:50%;background:rgba(255,255,255,.05);}
@@ -24,14 +43,16 @@ body{font-family:'DM Sans',sans-serif;background:#eef2ff;color:#0d1b3e;min-heigh
 .hdr-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:12px;}
 .badge-free{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);border-radius:999px;padding:5px 14px;font-size:.78rem;font-weight:700;}
 
+/* ── CARD ── */
 .card{margin-top:14px;background:#fff;border-radius:16px;box-shadow:0 6px 28px rgba(15,30,80,.09);border:1px solid #dce6ff;padding:20px;}
-
 .stitle{font-size:1rem;font-weight:800;color:#1e3a8a;margin-bottom:14px;}
 
+/* ── AUTH TOGGLE ── */
 .auth-tabs{display:flex;gap:5px;background:#e8f0fe;padding:5px;border-radius:999px;margin-bottom:18px;}
 .auth-tabs button{flex:1;padding:9px;border:none;border-radius:999px;font-family:inherit;font-weight:700;font-size:.88rem;cursor:pointer;background:transparent;color:#1e3a8a;transition:all .22s;}
 .auth-tabs button.active{background:#1a56db;color:#fff;box-shadow:0 4px 14px rgba(26,86,219,.28);}
 
+/* ── FORM ── */
 .grid{display:grid;gap:11px;}
 .g2{grid-template-columns:1fr;}
 @media(min-width:600px){.g2{grid-template-columns:1fr 1fr;}}
@@ -42,11 +63,13 @@ input:focus,select:focus{border-color:#1a56db;box-shadow:0 0 0 3px rgba(26,86,21
 .pw-wrap{position:relative;}
 .pw-wrap .eye{position:absolute;right:10px;top:50%;transform:translateY(-50%);border:none;background:transparent;color:#4b5a80;cursor:pointer;font-size:.88rem;padding:4px;}
 
+/* ── CHIPS ── */
 .chip-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:7px;}
 .chip{padding:7px 14px;border-radius:999px;border:1.5px solid #c8d8ff;background:#eef3ff;color:#2952a3;font-size:.83rem;font-weight:700;cursor:pointer;font-family:inherit;transition:all .18s;}
 .chip:hover{border-color:#1a56db;}
 .chip.on{background:#1a56db;color:#fff;border-color:#1a56db;box-shadow:0 3px 10px rgba(26,86,219,.22);}
 
+/* ── BUTTONS ── */
 .btn{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;padding:11px 16px;border:none;border-radius:10px;font-family:inherit;font-weight:700;font-size:.92rem;cursor:pointer;transition:transform .15s,box-shadow .15s;text-decoration:none;}
 .btn:hover{transform:translateY(-1px);}
 .btn-p{background:linear-gradient(135deg,#1a56db,#1e3a8a);color:#fff;box-shadow:0 5px 18px rgba(26,86,219,.28);}
@@ -57,29 +80,36 @@ input:focus,select:focus{border-color:#1a56db;box-shadow:0 0 0 3px rgba(26,86,21
 .btn-d{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
 .btn-sm{padding:7px 13px;font-size:.8rem;width:auto;}
 
+/* ── MESSAGES ── */
 .msg{display:none;padding:10px 13px;border-radius:9px;font-size:.84rem;font-weight:600;margin-top:10px;}
 .msg.show{display:block;}
 .msg.ok{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
 .msg.err{background:#fef2f2;color:#991b1b;border:1px solid #fecaca;}
+.msg.info{background:#eff6ff;color:#1e40af;border:1px solid #bfdbfe;}
 
+/* ── BOTTOM NAV ── */
 .bnav{display:none;position:fixed;bottom:10px;left:50%;transform:translateX(-50%);width:min(96%,580px);background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border:1px solid #d4e0ff;border-radius:999px;padding:6px;z-index:50;box-shadow:0 10px 36px rgba(10,30,80,.16);gap:5px;}
 .bnav.show{display:flex;}
 .nbtn{flex:1;padding:10px 6px;border:none;border-radius:999px;background:transparent;color:#2952a3;font-family:inherit;font-weight:700;font-size:.78rem;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;}
 .nbtn.on{background:#1a56db;color:#fff;box-shadow:0 4px 12px rgba(26,86,219,.26);}
 .nbtn:hover:not(.on){background:#e4eeff;}
 
+/* ── TAB PANELS ── */
 .tpanel{display:none;}
 .tpanel.active{display:block;animation:fadeUp .3s ease;}
 
+/* ── QTY GRID ── */
 .qty-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;}
 @media(min-width:600px){.qty-grid{grid-template-columns:repeat(4,1fr);}}
 
+/* ── ACTION GRIDS ── */
 .agrid{display:grid;gap:9px;margin-top:12px;}
 .a3{grid-template-columns:1fr;}
 @media(min-width:560px){.a3{grid-template-columns:1fr 1fr 1fr;}}
 .a2{grid-template-columns:1fr;}
 @media(min-width:440px){.a2{grid-template-columns:1fr 1fr;}}
 
+/* ── INVOICE ── */
 .inv-wrap{margin-top:14px;border:1px solid #cdd8ff;border-radius:16px;background:#fff;padding:18px;}
 .inv-meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px;background:#f4f8ff;border:1px solid #dce8ff;border-radius:10px;padding:12px;font-size:.84rem;}
 @media(min-width:600px){.inv-meta{grid-template-columns:repeat(5,1fr);}}
@@ -92,15 +122,19 @@ tr:last-child td{border-bottom:none;}
 .tot-row{display:flex;justify-content:space-between;padding:3px 0;font-size:.87rem;color:#4b5a80;}
 .tot-row.grand{margin-top:9px;padding-top:9px;border-top:2px dashed #c0d0ff;font-weight:800;color:#1e3a8a;font-size:1rem;}
 
+/* ── STATUS CHIPS ── */
 .schip{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:999px;font-size:.76rem;font-weight:800;}
 .schip-free{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0;}
+.schip-admin{background:#fef3c7;color:#92400e;border:1px solid #fde68a;}
 
+/* ── PROFILE ── */
 .prow{padding:10px 0;border-bottom:1px solid #eef2ff;font-size:.9rem;display:flex;gap:10px;align-items:flex-start;}
 .prow:last-child{border-bottom:none;}
 .prow strong{min-width:110px;font-size:.74rem;text-transform:uppercase;letter-spacing:.4px;color:#4b5a80;padding-top:1px;flex-shrink:0;}
 
+/* ── ADMIN ── */
 .admin-scroll{overflow-x:auto;margin-top:12px;}
-.atbl{min-width:720px;font-size:.81rem;}
+.atbl{min-width:760px;font-size:.81rem;}
 .atbl th{background:#eef3ff;}
 .atbl tbody tr:nth-child(even){background:#f8fbff;}
 .atbl tbody tr:hover{background:#edf3ff;}
@@ -110,17 +144,34 @@ tr:last-child td{border-bottom:none;}
 .ab-plumbing{background:#dcfce7;color:#14532d;}
 .ab-other{background:#f3e8ff;color:#6b21a8;}
 
+/* ── STATS ROW ── */
+.stats-row{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+@media(min-width:500px){.stats-row{grid-template-columns:repeat(4,1fr);}}
+.stat-box{background:#f4f8ff;border:1px solid #dce8ff;border-radius:12px;padding:14px;text-align:center;}
+.stat-num{font-size:1.5rem;font-weight:800;color:#1e3a8a;}
+.stat-lbl{font-size:.72rem;color:#4b5a80;font-weight:600;margin-top:2px;}
+
+/* ── FIREBASE STATUS BADGE ── */
+.fb-status{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:700;margin-left:8px;}
+.fb-ok{background:#dcfce7;color:#14532d;}
+.fb-err{background:#fee2e2;color:#991b1b;}
+.fb-loading{background:#fef9c3;color:#713f12;}
+
+/* ── LOADER ── */
 .loader{position:fixed;inset:0;background:rgba(10,20,50,.42);display:none;align-items:center;justify-content:center;z-index:99;}
 .loader.show{display:flex;}
 .spin-box{background:#fff;border-radius:14px;padding:16px 24px;display:flex;align-items:center;gap:12px;color:#1e3a8a;font-weight:800;box-shadow:0 16px 48px rgba(10,30,80,.2);}
 .spin{width:18px;height:18px;border:2.5px solid #d0dcff;border-top-color:#1a56db;border-radius:50%;animation:spin .7s linear infinite;}
 
+/* ── UTILS ── */
 .hidden{display:none!important;}
 .mt{margin-top:12px;}
 .divider{height:1px;background:#e8eeff;margin:14px 0;}
 .footer-note{text-align:center;margin-top:16px;color:#4b5a80;font-size:.76rem;line-height:1.7;}
 .link-btn{display:inline-block;color:#1a56db;font-size:.84rem;font-weight:700;cursor:pointer;margin-top:8px;}
 .helper{font-size:.78rem;color:#4b5a80;margin-top:7px;}
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;font-size:.82rem;color:#1e40af;line-height:1.6;margin-top:10px;}
+.info-box strong{color:#1e3a8a;}
 
 @keyframes spin{to{transform:rotate(360deg);}}
 @keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
@@ -128,14 +179,112 @@ tr:last-child td{border-bottom:none;}
 </head>
 <body>
 
-<!-- AUTH SCREEN -->
-<div id="s-auth" class="screen active">
+<!-- ═══════════════════════════════════════════
+     FIREBASE SETUP SCREEN
+     (shown only if Firebase not configured yet)
+═══════════════════════════════════════════ -->
+<div id="s-setup" class="screen active">
+  <div class="hdr">
+    <p class="hdr-eyebrow">CEMENTION.COM</p>
+    <h1 class="hdr-title">Steel Rate Calculator</h1>
+    <p class="hdr-sub">One-time Firebase Setup Required</p>
+  </div>
+
+  <div class="setup-box">
+    <h3 style="font-size:1rem;font-weight:800;color:#1e3a8a;margin-bottom:18px;"><i class="fa-brands fa-google" style="color:#ea4335;"></i> &nbsp;Firebase Setup — Step by Step</h3>
+
+    <div class="setup-step">
+      <div class="setup-num">1</div>
+      <div class="setup-text">
+        <h4>Go to Firebase Console</h4>
+        <p>Open <a href="https://console.firebase.google.com" target="_blank" style="color:#1a56db;font-weight:700;">console.firebase.google.com</a> and sign in with your Google account (kushaljain1089@gmail.com).</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">2</div>
+      <div class="setup-text">
+        <h4>Create a New Project</h4>
+        <p>Click <strong>"Add project"</strong> → Name it <code>steel-calc-jalna</code> → Disable Google Analytics (not needed) → Click <strong>"Create project"</strong>.</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">3</div>
+      <div class="setup-text">
+        <h4>Add a Web App</h4>
+        <p>In your project, click the <strong>&lt;/&gt;</strong> (Web) icon → Name it <code>steel-calc</code> → Click <strong>"Register app"</strong>. You will see a config object like this — copy it.</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">4</div>
+      <div class="setup-text">
+        <h4>Enable Firestore Database</h4>
+        <p>In left sidebar → <strong>Build → Firestore Database</strong> → Click <strong>"Create database"</strong> → Choose <strong>"Start in test mode"</strong> → Select any region → Click <strong>"Enable"</strong>.</p>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <div class="setup-num">5</div>
+      <div class="setup-text">
+        <h4>Paste Your Firebase Config Below</h4>
+        <p>From Step 3, copy the values from the <code>firebaseConfig</code> object and paste them in the fields below.</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="margin-top:4px;">
+      <div>
+        <label for="fc-apikey">apiKey <span class="req">*</span></label>
+        <input id="fc-apikey" placeholder="AIzaSy..."/>
+      </div>
+      <div>
+        <label for="fc-projectid">projectId <span class="req">*</span></label>
+        <input id="fc-projectid" placeholder="steel-calc-jalna"/>
+      </div>
+      <div>
+        <label for="fc-authdomain">authDomain <span class="req">*</span></label>
+        <input id="fc-authdomain" placeholder="steel-calc-jalna.firebaseapp.com"/>
+      </div>
+      <div>
+        <label for="fc-storagebucket">storageBucket</label>
+        <input id="fc-storagebucket" placeholder="steel-calc-jalna.appspot.com"/>
+      </div>
+      <div>
+        <label for="fc-messagingsenderid">messagingSenderId</label>
+        <input id="fc-messagingsenderid" placeholder="123456789"/>
+      </div>
+      <div>
+        <label for="fc-appid">appId <span class="req">*</span></label>
+        <input id="fc-appid" placeholder="1:123456789:web:abc123"/>
+      </div>
+    </div>
+
+    <div class="mt">
+      <button class="btn btn-p" id="btn-save-config" type="button"><i class="fa-solid fa-floppy-disk"></i> Save Config &amp; Connect Firebase</button>
+    </div>
+    <div id="setup-msg" class="msg"></div>
+
+    <div class="info-box" style="margin-top:14px;">
+      <strong><i class="fa-solid fa-circle-info"></i> Why Firebase?</strong><br/>
+      Without Firebase, user registrations are only stored on the device they registered from — you can't see them. With Firebase, <strong>every registration from every device</strong> is saved to a central database you can view in real-time from your Admin panel.
+    </div>
+  </div>
+
+  <p class="footer-note">Steel Rate Calculator – Jalna &nbsp;•&nbsp; cemention.com &nbsp;•&nbsp; 9823064024</p>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     AUTH SCREEN
+═══════════════════════════════════════════ -->
+<div id="s-auth" class="screen">
   <div class="hdr">
     <p class="hdr-eyebrow">CEMENTION.COM</p>
     <h1 class="hdr-title">Steel Rate Calculator</h1>
     <p class="hdr-sub"><i class="fa-solid fa-location-dot"></i> Jalna &nbsp;•&nbsp; 9823064024</p>
     <div class="hdr-row">
       <span class="badge-free"><i class="fa-solid fa-unlock"></i> 100% Free – No Subscription</span>
+      <span id="fb-badge" class="fb-status fb-ok hidden"><i class="fa-solid fa-database"></i> Firebase Connected</span>
     </div>
   </div>
 
@@ -220,12 +369,14 @@ tr:last-child td{border-bottom:none;}
     </div>
 
     <div id="auth-msg" class="msg"></div>
-    <p class="helper" style="margin-top:10px;">Your data is saved securely. Contact support for help.</p>
+    <p class="helper" style="margin-top:10px;">Your data is saved securely to our database. Contact support for help.</p>
   </div>
   <p class="footer-note">Steel Rate Calculator – Jalna &nbsp;•&nbsp; cemention.com &nbsp;•&nbsp; 9823064024 &nbsp;•&nbsp; kushaljain1089@gmail.com</p>
 </div>
 
-<!-- DASHBOARD SCREEN -->
+<!-- ═══════════════════════════════════════════
+     DASHBOARD SCREEN
+═══════════════════════════════════════════ -->
 <div id="s-dash" class="screen">
   <div class="hdr">
     <p class="hdr-eyebrow">CEMENTION.COM</p>
@@ -333,16 +484,17 @@ tr:last-child td{border-bottom:none;}
   <div id="tp-settings" class="tpanel">
     <div class="card">
       <h3 class="stitle">Settings &amp; Support</h3>
-      <div class="prow"><strong>App</strong>Steel Rate Calculator – Jalna v1.0</div>
+      <div class="prow"><strong>App</strong>Steel Rate Calculator – Jalna v2.0</div>
       <div class="prow"><strong>Website</strong>cemention.com</div>
       <div class="prow"><strong>Phone</strong>9823064024</div>
       <div class="prow"><strong>Email</strong>kushaljain1089@gmail.com</div>
+      <div class="prow"><strong>Database</strong><span id="settings-fb-status">Checking...</span></div>
       <div class="agrid a2" style="margin-top:14px;">
         <a class="btn btn-w" href="https://wa.me/919823064024" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp Support</a>
         <a class="btn btn-s" href="mailto:kushaljain1089@gmail.com"><i class="fa-solid fa-envelope"></i> Email Support</a>
       </div>
       <div class="divider"></div>
-      <p style="font-size:.79rem;color:#4b5a80;"><i class="fa-solid fa-unlock" style="color:#065f46;"></i>&nbsp; This app is completely free. No subscription required ever.</p>
+      <button class="btn btn-d btn-sm" id="btn-reconfigure" type="button" style="width:auto;"><i class="fa-solid fa-gear"></i> Reconfigure Firebase</button>
     </div>
     <p class="footer-note">Steel Rate Calculator – Jalna &nbsp;•&nbsp; cemention.com &nbsp;•&nbsp; 9823064024 &nbsp;•&nbsp; kushaljain1089@gmail.com</p>
   </div>
@@ -350,14 +502,27 @@ tr:last-child td{border-bottom:none;}
   <!-- ADMIN TAB -->
   <div id="tp-admin" class="tpanel">
     <div class="card">
-      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-        <h3 class="stitle" style="margin-bottom:0;">Admin Panel – Registered Users</h3>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+        <div>
+          <h3 class="stitle" style="margin-bottom:2px;">Admin Panel</h3>
+          <p style="font-size:.78rem;color:#4b5a80;">Live data from Firebase Firestore</p>
+        </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="btn btn-p btn-sm" id="btn-refresh" type="button"><i class="fa-solid fa-rotate"></i> Refresh</button>
           <button class="btn btn-s btn-sm" id="btn-export" type="button"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
-          <button class="btn btn-d btn-sm" id="btn-admin-clear" type="button"><i class="fa-solid fa-trash"></i> Clear All</button>
         </div>
       </div>
-      <p style="font-size:.82rem;color:#4b5a80;margin-bottom:10px;">Total registered users: <strong id="admin-count">0</strong></p>
+
+      <!-- STATS -->
+      <div class="stats-row" id="admin-stats">
+        <div class="stat-box"><div class="stat-num" id="stat-total">0</div><div class="stat-lbl">Total Users</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-today">0</div><div class="stat-lbl">Today</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-week">0</div><div class="stat-lbl">This Week</div></div>
+        <div class="stat-box"><div class="stat-num" id="stat-month">0</div><div class="stat-lbl">This Month</div></div>
+      </div>
+
+      <div id="admin-msg" class="msg"></div>
+
       <div class="admin-scroll">
         <table class="atbl">
           <thead>
@@ -366,7 +531,7 @@ tr:last-child td{border-bottom:none;}
               <th>Shop</th><th>Address</th><th>Category</th><th>Registered</th>
             </tr>
           </thead>
-          <tbody id="admin-tbody"></tbody>
+          <tbody id="admin-tbody"><tr><td colspan="8" style="text-align:center;color:#4b5a80;padding:20px;">Loading...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -375,78 +540,176 @@ tr:last-child td{border-bottom:none;}
 
 <!-- BOTTOM NAV -->
 <nav id="bnav" class="bnav">
-  <button class="nbtn on"  type="button" data-tab="calc"><i class="fa-solid fa-calculator"></i> Calculator</button>
-  <button class="nbtn"     type="button" data-tab="profile"><i class="fa-solid fa-user"></i> Profile</button>
-  <button class="nbtn"     type="button" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
+  <button class="nbtn on"     type="button" data-tab="calc"><i class="fa-solid fa-calculator"></i> Calculator</button>
+  <button class="nbtn"        type="button" data-tab="profile"><i class="fa-solid fa-user"></i> Profile</button>
+  <button class="nbtn"        type="button" data-tab="settings"><i class="fa-solid fa-gear"></i> Settings</button>
   <button class="nbtn hidden" type="button" id="nbtn-admin" data-tab="admin"><i class="fa-solid fa-shield-halved"></i> Admin</button>
 </nav>
 
 <!-- LOADER -->
 <div id="loader" class="loader">
-  <div class="spin-box"><div class="spin"></div><span>Please wait...</span></div>
+  <div class="spin-box"><div class="spin"></div><span id="loader-text">Please wait...</span></div>
 </div>
 
+<!-- ═══════════════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════════════ -->
 <script>
-// ── CONFIG ────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// CONFIG
+// ─────────────────────────────────────────────────────────────
 const ADMIN_EMAIL    = 'kushaljain1089@gmail.com';
 const ADMIN_PASSWORD = 'Admin@Cemention2024';
-const KEY_USERS      = 'src_users_v3';
 const KEY_SESSION    = 'src_session_v3';
+const KEY_FB_CONFIG  = 'src_fb_config_v1';
 const SIZE_ADDONS    = {6:8500,8:6500,10:5500,12:5500,16:5500,20:5500,25:5500,32:6500};
 const SIZES          = [6,8,10,12,16,20,25,32];
 const LOAD_CHG       = 160;
 
-// ── STATE ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────
 let invoiceMode  = 'with_bill';
 let discountRate = 0;
 let currentTab   = 'calc';
 let lastResult   = null;
+let db           = null;   // Firestore instance
+let allAdminUsers = [];    // cached for CSV export
 
-// ── HELPERS ───────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// HELPERS
+// ─────────────────────────────────────────────────────────────
 const el = id => document.getElementById(id);
-const rupee = v => '&#8377;' + Math.round(v).toLocaleString('en-IN');
 const rupeeStr = v => '₹' + Math.round(v).toLocaleString('en-IN');
 
 function todayISO(){
   const d=new Date();
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 }
-function fmtDate(iso){
-  if(!iso) return '-';
-  const d=new Date(iso);
-  return isNaN(d)?'-':d.toLocaleDateString('en-GB');
+function fmtDate(val){
+  if(!val) return '-';
+  // Handle Firestore Timestamp
+  let d;
+  if(val && typeof val.toDate === 'function') d = val.toDate();
+  else d = new Date(val);
+  return isNaN(d) ? '-' : d.toLocaleDateString('en-GB');
 }
-function showLoader(){ el('loader').classList.add('show'); }
-function hideLoader(){ el('loader').classList.remove('show'); }
-function go(fn,delay=700){ showLoader(); setTimeout(()=>{ fn(); hideLoader(); },delay); }
+function fmtDateTime(val){
+  if(!val) return '-';
+  let d;
+  if(val && typeof val.toDate === 'function') d = val.toDate();
+  else d = new Date(val);
+  return isNaN(d) ? '-' : d.toLocaleString('en-GB');
+}
 
-function readUsers(){
-  try{ return JSON.parse(localStorage.getItem(KEY_USERS)||'[]'); }catch{ return []; }
+function showLoader(txt='Please wait...'){
+  el('loader-text').textContent=txt;
+  el('loader').classList.add('show');
 }
-function saveUsers(arr){ localStorage.setItem(KEY_USERS,JSON.stringify(arr)); }
-function getSession(){
-  const email=localStorage.getItem(KEY_SESSION);
-  if(!email) return null;
-  return readUsers().find(u=>u.email===email)||null;
-}
-function setSession(email){ localStorage.setItem(KEY_SESSION,email); }
-function clearSession(){ localStorage.removeItem(KEY_SESSION); }
+function hideLoader(){ el('loader').classList.remove('show'); }
+function go(fn,delay=700,txt='Please wait...'){ showLoader(txt); setTimeout(()=>{ fn(); hideLoader(); },delay); }
 
 function showMsg(id,text,type){
   const e=el(id);
   e.textContent=text;
-  e.className='msg show '+(type==='ok'?'ok':'err');
+  e.className='msg show '+type;
 }
 function clearMsg(id){ el(id).className='msg'; el(id).textContent=''; }
 
-// ── SCREENS ───────────────────────────────────────────────────
-function showScreen(name){
-  el('s-auth').classList.toggle('active',name==='auth');
-  el('s-dash').classList.toggle('active',name==='dash');
-  el('bnav').classList.toggle('show',name==='dash');
+function getSession(){
+  const raw=localStorage.getItem(KEY_SESSION);
+  if(!raw) return null;
+  try{ return JSON.parse(raw); }catch{ return null; }
+}
+function setSession(user){ localStorage.setItem(KEY_SESSION,JSON.stringify(user)); }
+function clearSession(){ localStorage.removeItem(KEY_SESSION); }
+
+// ─────────────────────────────────────────────────────────────
+// FIREBASE INIT
+// ─────────────────────────────────────────────────────────────
+function loadSavedConfig(){
+  try{ return JSON.parse(localStorage.getItem(KEY_FB_CONFIG)||'null'); }catch{ return null; }
+}
+function saveConfig(cfg){ localStorage.setItem(KEY_FB_CONFIG,JSON.stringify(cfg)); }
+
+function initFirebase(cfg){
+  try{
+    // If already initialised, get existing app
+    let app;
+    if(firebase.apps.length===0){
+      app = firebase.initializeApp(cfg);
+    } else {
+      app = firebase.apps[0];
+    }
+    db = firebase.firestore(app);
+    return true;
+  } catch(e){
+    console.error('Firebase init error:',e);
+    return false;
+  }
 }
 
-// ── TABS ──────────────────────────────────────────────────────
+// Test connection by doing a lightweight read
+async function testConnection(){
+  try{
+    await db.collection('users').limit(1).get();
+    return true;
+  } catch(e){
+    console.error('Firestore test failed:',e);
+    return false;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────
+// FIRESTORE — USER OPERATIONS
+// ─────────────────────────────────────────────────────────────
+async function fbFindUser(emailOrPhone){
+  // Try email
+  let snap = await db.collection('users').where('email','==',emailOrPhone).limit(1).get();
+  if(!snap.empty) return { id: snap.docs[0].id, ...snap.docs[0].data() };
+  // Try phone
+  snap = await db.collection('users').where('phone','==',emailOrPhone).limit(1).get();
+  if(!snap.empty) return { id: snap.docs[0].id, ...snap.docs[0].data() };
+  return null;
+}
+
+async function fbEmailExists(email){
+  const snap = await db.collection('users').where('email','==',email).limit(1).get();
+  return !snap.empty;
+}
+async function fbPhoneExists(phone){
+  const snap = await db.collection('users').where('phone','==',phone).limit(1).get();
+  return !snap.empty;
+}
+
+async function fbCreateUser(userData){
+  const ref = await db.collection('users').add({
+    ...userData,
+    registeredAt: firebase.firestore.FieldValue.serverTimestamp()
+  });
+  return ref.id;
+}
+
+async function fbGetAllUsers(){
+  const snap = await db.collection('users')
+    .orderBy('registeredAt','desc')
+    .get();
+  return snap.docs.map(d=>({ id:d.id, ...d.data() }));
+}
+
+// ─────────────────────────────────────────────────────────────
+// SCREENS
+// ─────────────────────────────────────────────────────────────
+function showScreen(name){
+  ['s-setup','s-auth','s-dash'].forEach(s=>{
+    el(s).classList.toggle('active', s===name);
+  });
+  el('bnav').classList.toggle('show', name==='s-dash');
+}
+
+// ─────────────────────────────────────────────────────────────
+// TABS
+// ─────────────────────────────────────────────────────────────
 function setTab(tab){
   currentTab=tab;
   ['calc','profile','settings','admin'].forEach(t=>{
@@ -458,16 +721,17 @@ function setTab(tab){
   });
 }
 
-// ── ROUTE ─────────────────────────────────────────────────────
-function route(){
-  const user=getSession();
-  if(!user){ showScreen('auth'); return; }
+// ─────────────────────────────────────────────────────────────
+// ROUTE
+// ─────────────────────────────────────────────────────────────
+async function route(){
+  const user = getSession();
+  if(!user){ showScreen('s-auth'); return; }
 
-  const isAdmin=(user.email===ADMIN_EMAIL);
-  showScreen('dash');
+  const isAdmin = (user.email === ADMIN_EMAIL);
+  showScreen('s-dash');
 
-  // Admin nav visibility — ONLY for admin email
-  const adminBtn=el('nbtn-admin');
+  const adminBtn = el('nbtn-admin');
   if(isAdmin){
     adminBtn.classList.remove('hidden');
   } else {
@@ -476,22 +740,30 @@ function route(){
   }
 
   setTab(currentTab);
-  buildProfile(user,isAdmin);
-  if(isAdmin) buildAdminTable();
+  buildProfile(user, isAdmin);
+  updateFbStatusInSettings();
+
+  if(isAdmin && currentTab==='admin'){
+    await loadAdminTable();
+  }
 }
 
-// ── LOGOUT ────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// LOGOUT
+// ─────────────────────────────────────────────────────────────
 function logout(){
   clearSession();
   currentTab='calc';
   el('nbtn-admin').classList.add('hidden');
-  showScreen('auth');
+  showScreen('s-auth');
   setAuthPanel('login');
 }
 el('btn-logout-top').addEventListener('click',logout);
 el('btn-logout-profile').addEventListener('click',logout);
 
-// ── AUTH PANEL ────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// AUTH PANEL
+// ─────────────────────────────────────────────────────────────
 function setAuthPanel(mode){
   const isLogin=(mode==='login');
   el('btn-login-tab').classList.toggle('active',isLogin);
@@ -503,7 +775,9 @@ function setAuthPanel(mode){
 el('btn-login-tab').addEventListener('click',()=>setAuthPanel('login'));
 el('btn-reg-tab').addEventListener('click',()=>setAuthPanel('register'));
 
-// ── PASSWORD EYE ──────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// PASSWORD EYE
+// ─────────────────────────────────────────────────────────────
 function eyeToggle(inputId,btnId){
   const inp=el(inputId),btn=el(btnId);
   const hide=(inp.type==='password');
@@ -513,7 +787,9 @@ function eyeToggle(inputId,btnId){
 el('eye-li').addEventListener('click',()=>eyeToggle('li-pw','eye-li'));
 el('eye-reg').addEventListener('click',()=>eyeToggle('r-pw','eye-reg'));
 
-// ── CATEGORY CHIPS (multi-select) ─────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// CATEGORY CHIPS
+// ─────────────────────────────────────────────────────────────
 document.querySelectorAll('#cat-chips .chip').forEach(btn=>{
   btn.addEventListener('click',()=>btn.classList.toggle('on'));
 });
@@ -524,78 +800,114 @@ function resetCatChips(){
   document.querySelectorAll('#cat-chips .chip').forEach(b=>b.classList.remove('on'));
 }
 
-// ── LOGIN ─────────────────────────────────────────────────────
-el('btn-login').addEventListener('click',()=>{
+// ─────────────────────────────────────────────────────────────
+// LOGIN
+// ─────────────────────────────────────────────────────────────
+el('btn-login').addEventListener('click', async ()=>{
   clearMsg('auth-msg');
-  const identifier=el('li-id').value.trim();
-  const password=el('li-pw').value;
+  const identifier = el('li-id').value.trim();
+  const password   = el('li-pw').value;
   if(!identifier||!password){ showMsg('auth-msg','Please enter email/phone and password.','err'); return; }
 
-  // Admin check
+  // Admin
   if(identifier===ADMIN_EMAIL && password===ADMIN_PASSWORD){
-    let users=readUsers();
-    if(!users.find(u=>u.email===ADMIN_EMAIL)){
-      users.push({
-        name:'Admin',email:ADMIN_EMAIL,phone:'9823064024',
-        shop:'cemention.com',address:'Jalna, Maharashtra',
-        category:'Admin',password:ADMIN_PASSWORD,
-        registeredAt:new Date().toISOString()
-      });
-      saveUsers(users);
+    showLoader('Logging in...');
+    try{
+      // Ensure admin doc exists in Firestore
+      const exists = await fbEmailExists(ADMIN_EMAIL);
+      if(!exists){
+        await fbCreateUser({
+          name:'Admin', email:ADMIN_EMAIL, phone:'9823064024',
+          shop:'cemention.com', address:'Jalna, Maharashtra',
+          category:'Admin', password:ADMIN_PASSWORD, role:'admin'
+        });
+      }
+      const adminUser = { name:'Admin', email:ADMIN_EMAIL, phone:'9823064024',
+        shop:'cemention.com', address:'Jalna, Maharashtra',
+        category:'Admin', role:'admin' };
+      setSession(adminUser);
+      hideLoader();
+      await route();
+    } catch(e){
+      hideLoader();
+      showMsg('auth-msg','Firebase error: '+e.message,'err');
     }
-    setSession(ADMIN_EMAIL);
-    go(()=>{ route(); });
     return;
   }
 
-  // Wrong admin password attempt
-  if(identifier===ADMIN_EMAIL && password!==ADMIN_PASSWORD){
-    go(()=>{ showMsg('auth-msg','Wrong password.','err'); });
-    return;
+  // Wrong admin password
+  if(identifier===ADMIN_EMAIL){
+    showMsg('auth-msg','Wrong password for admin.','err'); return;
   }
 
-  // Regular user login
-  go(()=>{
-    const users=readUsers();
-    const user=users.find(u=>
-      (u.email===identifier||u.phone===identifier) && u.password===password
-    );
-    if(!user){ showMsg('auth-msg','Wrong email/phone or password.','err'); return; }
-    setSession(user.email);
-    route();
-  });
-});
-
-// ── DEMO LOGIN ────────────────────────────────────────────────
-el('btn-demo').addEventListener('click',()=>{
-  let users=readUsers();
-  if(!users.find(u=>u.email==='demo@cemention.com')){
-    users.push({
-      name:'Demo Dealer',email:'demo@cemention.com',phone:'9999999999',
-      shop:'Demo Steel Traders',address:'Jalna, Maharashtra 431203',
-      category:'Steel',password:'Demo@123',
-      registeredAt:new Date().toISOString()
-    });
-    saveUsers(users);
+  // Regular user
+  showLoader('Logging in...');
+  try{
+    const user = await fbFindUser(identifier);
+    if(!user || user.password!==password){
+      hideLoader();
+      showMsg('auth-msg','Wrong email/phone or password.','err');
+      return;
+    }
+    setSession(user);
+    hideLoader();
+    await route();
+  } catch(e){
+    hideLoader();
+    showMsg('auth-msg','Error: '+e.message,'err');
   }
-  el('li-id').value='demo@cemention.com';
-  el('li-pw').value='Demo@123';
-  showMsg('auth-msg','Demo credentials filled. Click Login.','ok');
 });
 
-// ── FORGOT PASSWORD ───────────────────────────────────────────
-el('lnk-forgot').addEventListener('click',()=>{
-  const id=el('li-id').value.trim();
+// ─────────────────────────────────────────────────────────────
+// DEMO LOGIN
+// ─────────────────────────────────────────────────────────────
+el('btn-demo').addEventListener('click', async ()=>{
+  showLoader('Setting up demo...');
+  try{
+    const exists = await fbEmailExists('demo@cemention.com');
+    if(!exists){
+      await fbCreateUser({
+        name:'Demo Dealer', email:'demo@cemention.com', phone:'9999999999',
+        shop:'Demo Steel Traders', address:'Jalna, Maharashtra 431203',
+        category:'Steel', password:'Demo@123'
+      });
+    }
+    hideLoader();
+    el('li-id').value='demo@cemention.com';
+    el('li-pw').value='Demo@123';
+    showMsg('auth-msg','Demo credentials filled. Click Login.','ok');
+  } catch(e){
+    hideLoader();
+    el('li-id').value='demo@cemention.com';
+    el('li-pw').value='Demo@123';
+    showMsg('auth-msg','Demo credentials filled. Click Login.','ok');
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// FORGOT PASSWORD
+// ─────────────────────────────────────────────────────────────
+el('lnk-forgot').addEventListener('click', async ()=>{
+  const id = el('li-id').value.trim();
   if(!id){ showMsg('auth-msg','Enter your email or phone first.','err'); return; }
-  const user=readUsers().find(u=>u.email===id||u.phone===id);
-  if(!user){ showMsg('auth-msg','No account found. Please register.','err'); return; }
-  const p=user.password;
-  const masked=p[0]+'*'.repeat(Math.max(p.length-2,1))+p[p.length-1];
-  showMsg('auth-msg','Password hint: '+masked+'. Contact support for full reset.','ok');
+  showLoader('Looking up account...');
+  try{
+    const user = await fbFindUser(id);
+    hideLoader();
+    if(!user){ showMsg('auth-msg','No account found. Please register.','err'); return; }
+    const p=user.password||'';
+    const masked=p.length>2 ? p[0]+'*'.repeat(p.length-2)+p[p.length-1] : '**';
+    showMsg('auth-msg','Password hint: '+masked+'. Contact support for full reset.','ok');
+  } catch(e){
+    hideLoader();
+    showMsg('auth-msg','Error looking up account. Try again.','err');
+  }
 });
 
-// ── REGISTER ──────────────────────────────────────────────────
-el('btn-register').addEventListener('click',()=>{
+// ─────────────────────────────────────────────────────────────
+// REGISTER
+// ─────────────────────────────────────────────────────────────
+el('btn-register').addEventListener('click', async ()=>{
   clearMsg('auth-msg');
   const name  = el('r-name').value.trim();
   const phone = el('r-phone').value.trim();
@@ -615,45 +927,50 @@ el('btn-register').addEventListener('click',()=>{
   if(!pw)             { showMsg('auth-msg','Password is required.','err'); return; }
   if(pw.length<6)     { showMsg('auth-msg','Password must be at least 6 characters.','err'); return; }
 
-  go(()=>{
-    const users=readUsers();
-    if(users.find(u=>u.email===email)){
+  showLoader('Creating account...');
+  try{
+    if(await fbEmailExists(email)){
+      hideLoader();
       showMsg('auth-msg','This email is already registered. Please login.','err'); return;
     }
-    if(users.find(u=>u.phone===phone)){
+    if(await fbPhoneExists(phone)){
+      hideLoader();
       showMsg('auth-msg','This phone is already registered. Please login.','err'); return;
     }
-    const newUser={
-      name,phone,email,shop,
-      address:addr,
-      category:cats.join(', '),
-      password:pw,
-      registeredAt:new Date().toISOString()
-    };
-    users.push(newUser);
-    saveUsers(users);
-    setSession(email);
+    const newUser = { name, phone, email, shop, address:addr, category:cats.join(', '), password:pw };
+    await fbCreateUser(newUser);
+    setSession(newUser);
+    hideLoader();
     ['r-name','r-phone','r-email','r-shop','r-addr','r-pw'].forEach(id=>el(id).value='');
     resetCatChips();
-    route();
-  },900);
+    await route();
+  } catch(e){
+    hideLoader();
+    showMsg('auth-msg','Registration failed: '+e.message,'err');
+  }
 });
 
-// ── NAV BUTTONS ───────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// NAV
+// ─────────────────────────────────────────────────────────────
 document.querySelectorAll('.nbtn').forEach(btn=>{
-  btn.addEventListener('click',()=>{
+  btn.addEventListener('click', async ()=>{
     const tab=btn.dataset.tab;
     if(tab==='admin'){
       const u=getSession();
-      if(!u||u.email!==ADMIN_EMAIL) return; // block non-admin
-      buildAdminTable();
+      if(!u||u.email!==ADMIN_EMAIL) return;
+      setTab(tab);
+      await loadAdminTable();
+      return;
     }
     setTab(tab);
   });
 });
 
-// ── PROFILE ───────────────────────────────────────────────────
-function buildProfile(user,isAdmin){
+// ─────────────────────────────────────────────────────────────
+// PROFILE
+// ─────────────────────────────────────────────────────────────
+function buildProfile(user, isAdmin){
   const rows=[
     ['Name',          user.name||'-'],
     ['Phone',         user.phone||'-'],
@@ -664,15 +981,17 @@ function buildProfile(user,isAdmin){
     ['Registered On', fmtDate(user.registeredAt)],
     ['Access',        '<span class="schip schip-free"><i class="fa-solid fa-unlock"></i> Free – Lifetime</span>'],
   ];
-  if(isAdmin) rows.push(['Role','<strong style="color:#1e3a8a;">Administrator</strong>']);
+  if(isAdmin) rows.push(['Role','<span class="schip schip-admin"><i class="fa-solid fa-shield-halved"></i> Administrator</span>']);
   el('profile-body').innerHTML=rows.map(([k,v])=>
     `<div class="prow"><strong>${k}</strong><span>${v}</span></div>`
   ).join('');
 }
 
-// ── ADMIN TABLE ───────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// ADMIN TABLE  — Live from Firebase
+// ─────────────────────────────────────────────────────────────
 function catBadges(cat){
-  if(!cat||cat==='Admin') return '<span class="abadge ab-other">Admin</span>';
+  if(!cat) return '-';
   return cat.split(',').map(c=>{
     const t=c.trim().toLowerCase();
     const cls=['steel','cement','plumbing'].includes(t)?'ab-'+t:'ab-other';
@@ -680,47 +999,106 @@ function catBadges(cat){
   }).join(' ');
 }
 
-function buildAdminTable(){
-  const users=readUsers().filter(u=>u.email!==ADMIN_EMAIL);
-  el('admin-count').textContent=users.length;
-  if(!users.length){
-    el('admin-tbody').innerHTML='<tr><td colspan="8" style="text-align:center;color:#4b5a80;padding:20px;">No registered users yet.</td></tr>';
-    return;
-  }
-  el('admin-tbody').innerHTML=users.map((u,i)=>`
-    <tr>
-      <td>${i+1}</td>
-      <td>${u.name||'-'}</td>
-      <td>${u.phone||'-'}</td>
-      <td>${u.email||'-'}</td>
-      <td>${u.shop||'-'}</td>
-      <td>${u.address||'-'}</td>
-      <td>${catBadges(u.category)}</td>
-      <td>${fmtDate(u.registeredAt)}</td>
-    </tr>
-  `).join('');
+function computeStats(users){
+  const now=new Date();
+  const todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const weekStart=new Date(todayStart); weekStart.setDate(weekStart.getDate()-6);
+  const monthStart=new Date(now.getFullYear(),now.getMonth(),1);
+
+  let today=0,week=0,month=0;
+  users.forEach(u=>{
+    let d;
+    if(u.registeredAt && typeof u.registeredAt.toDate==='function') d=u.registeredAt.toDate();
+    else if(u.registeredAt) d=new Date(u.registeredAt);
+    if(!d||isNaN(d)) return;
+    if(d>=todayStart) today++;
+    if(d>=weekStart)  week++;
+    if(d>=monthStart) month++;
+  });
+  return {today,week,month};
 }
 
+async function loadAdminTable(){
+  showMsg('admin-msg','Loading from Firebase...','info');
+  try{
+    const all = await fbGetAllUsers();
+    const users = all.filter(u=>u.email!==ADMIN_EMAIL);
+    allAdminUsers = users;
+
+    const stats = computeStats(users);
+    el('stat-total').textContent  = users.length;
+    el('stat-today').textContent  = stats.today;
+    el('stat-week').textContent   = stats.week;
+    el('stat-month').textContent  = stats.month;
+
+    clearMsg('admin-msg');
+
+    if(!users.length){
+      el('admin-tbody').innerHTML='<tr><td colspan="8" style="text-align:center;color:#4b5a80;padding:24px;"><i class="fa-solid fa-users" style="font-size:1.4rem;opacity:.3;display:block;margin-bottom:8px;"></i>No registered users yet.</td></tr>';
+      return;
+    }
+
+    el('admin-tbody').innerHTML = users.map((u,i)=>`
+      <tr>
+        <td>${i+1}</td>
+        <td><strong>${u.name||'-'}</strong></td>
+        <td>${u.phone||'-'}</td>
+        <td style="font-size:.78rem;">${u.email||'-'}</td>
+        <td>${u.shop||'-'}</td>
+        <td style="font-size:.78rem;">${u.address||'-'}</td>
+        <td>${catBadges(u.category)}</td>
+        <td style="font-size:.78rem;white-space:nowrap;">${fmtDateTime(u.registeredAt)}</td>
+      </tr>
+    `).join('');
+  } catch(e){
+    clearMsg('admin-msg');
+    showMsg('admin-msg','Error loading users: '+e.message,'err');
+  }
+}
+
+el('btn-refresh').addEventListener('click', async ()=>{
+  await loadAdminTable();
+});
+
+// EXPORT CSV
 el('btn-export').addEventListener('click',()=>{
-  const users=readUsers().filter(u=>u.email!==ADMIN_EMAIL);
-  if(!users.length){ alert('No users to export.'); return; }
+  if(!allAdminUsers.length){ alert('No users to export.'); return; }
   const hdr=['#','Name','Phone','Email','Shop','Address','Category','Registered'];
-  const rows=users.map((u,i)=>[i+1,u.name,u.phone,u.email,u.shop,u.address,u.category,fmtDate(u.registeredAt)]);
-  const csv=[hdr,...rows].map(r=>r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const rows=allAdminUsers.map((u,i)=>[
+    i+1, u.name, u.phone, u.email, u.shop, u.address, u.category,
+    fmtDateTime(u.registeredAt)
+  ]);
+  const csv=[hdr,...rows].map(r=>
+    r.map(v=>`"${String(v||'').replace(/"/g,'""')}"`).join(',')
+  ).join('\n');
   const a=document.createElement('a');
   a.href='data:text/csv;charset=utf-8,\uFEFF'+encodeURIComponent(csv);
   a.download='SteelCalc_Users_'+todayISO()+'.csv';
   a.click();
 });
 
-el('btn-admin-clear').addEventListener('click',()=>{
-  if(!confirm('Delete ALL user data? This cannot be undone.')) return;
-  const admin=readUsers().find(u=>u.email===ADMIN_EMAIL);
-  saveUsers(admin?[admin]:[]);
-  buildAdminTable();
+// ─────────────────────────────────────────────────────────────
+// SETTINGS — Firebase status
+// ─────────────────────────────────────────────────────────────
+function updateFbStatusInSettings(){
+  const e=el('settings-fb-status');
+  if(!db){ e.innerHTML='<span style="color:#991b1b;">&#10007; Not connected</span>'; return; }
+  testConnection().then(ok=>{
+    e.innerHTML = ok
+      ? '<span style="color:#065f46;">&#10003; Firebase connected &amp; working</span>'
+      : '<span style="color:#991b1b;">&#10007; Connection error</span>';
+  });
+}
+
+el('btn-reconfigure').addEventListener('click',()=>{
+  if(!confirm('This will clear your Firebase config and show the setup screen again. Continue?')) return;
+  localStorage.removeItem(KEY_FB_CONFIG);
+  location.reload();
 });
 
-// ── MODE & DISCOUNT CHIPS ─────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// MODE & DISCOUNT CHIPS
+// ─────────────────────────────────────────────────────────────
 document.querySelectorAll('#mode-chips .chip').forEach(btn=>{
   btn.addEventListener('click',()=>{
     invoiceMode=btn.dataset.mode;
@@ -734,7 +1112,9 @@ document.querySelectorAll('#disc-chips .chip').forEach(btn=>{
   });
 });
 
-// ── CALCULATE ─────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// CALCULATE
+// ─────────────────────────────────────────────────────────────
 function getDiscLabel(){
   if(discountRate===-0.01)  return 'CD -1%';
   if(discountRate===-0.015) return 'CD -1.5%';
@@ -750,8 +1130,7 @@ function computeInvoice(){
   const basic=Number(el('c-rate').value||0);
   if(basic<=0){ showMsg('calc-msg','Please enter a valid Basic Rate.','err'); return null; }
 
-  const items=[];
-  let subT=0,gstT=0,discT=0,grandT=0;
+  const items=[]; let subT=0,gstT=0,discT=0,grandT=0;
 
   SIZES.forEach(sz=>{
     const qty=Number(el('q'+sz).value||0);
@@ -780,12 +1159,7 @@ function computeInvoice(){
     invoiceNumber: el('c-invno').value.trim() ||'-',
     vehicleNumber: el('c-veh').value.trim()   ||'-',
     items,
-    totals:{
-      subTotal:  Math.round(subT),
-      gstTotal:  Math.round(gstT),
-      discTotal: Math.round(discT),
-      grandTotal:Math.round(grandT)
-    }
+    totals:{ subTotal:Math.round(subT), gstTotal:Math.round(gstT), discTotal:Math.round(discT), grandTotal:Math.round(grandT) }
   };
 }
 
@@ -833,7 +1207,9 @@ el('btn-calc').addEventListener('click',()=>{
   });
 });
 
-// ── PRINT / SAVE PDF ──────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// PRINT / SAVE PDF
+// ─────────────────────────────────────────────────────────────
 el('btn-pdf').addEventListener('click',()=>{
   if(!lastResult){ showMsg('calc-msg','Please calculate first.','err'); return; }
   const r=lastResult;
@@ -860,9 +1236,7 @@ el('btn-pdf').addEventListener('click',()=>{
       <tr class="grand"><td>Grand Total</td><td>&#8377;${Math.round(r.totals.grandTotal).toLocaleString('en-IN')}</td></tr>
     </table>`;
   } else {
-    totHtml=`<table class="tt">
-      <tr class="grand"><td>Grand Total</td><td>&#8377;${Math.round(r.totals.grandTotal).toLocaleString('en-IN')}</td></tr>
-    </table>`;
+    totHtml=`<table class="tt"><tr class="grand"><td>Grand Total</td><td>&#8377;${Math.round(r.totals.grandTotal).toLocaleString('en-IN')}</td></tr></table>`;
   }
 
   const html=`<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"/>
@@ -911,15 +1285,14 @@ ${totHtml}
 </body></html>`;
 
   const w=window.open('','_blank','width=820,height=720');
-  if(!w){ alert('Please allow popups for this site to print invoices.'); return; }
-  w.document.open();
-  w.document.write(html);
-  w.document.close();
-  w.focus();
-  setTimeout(()=>w.print(),700);
+  if(!w){ alert('Please allow popups to print invoices.'); return; }
+  w.document.open(); w.document.write(html); w.document.close();
+  w.focus(); setTimeout(()=>w.print(),700);
 });
 
-// ── CLEAR ─────────────────────────────────────────────────────
+// ─────────────────────────────────────────────────────────────
+// CLEAR
+// ─────────────────────────────────────────────────────────────
 el('btn-clear').addEventListener('click',()=>{
   ['c-name','c-phone','c-invno','c-veh','c-rate'].forEach(id=>el(id).value='');
   el('c-date').value=todayISO();
@@ -929,10 +1302,92 @@ el('btn-clear').addEventListener('click',()=>{
   lastResult=null;
 });
 
-// ── INIT ──────────────────────────────────────────────────────
-el('c-date').value=todayISO();
-setAuthPanel('login');
-route();
+// ─────────────────────────────────────────────────────────────
+// FIREBASE SETUP SCREEN
+// ─────────────────────────────────────────────────────────────
+el('btn-save-config').addEventListener('click', async ()=>{
+  const apiKey           = el('fc-apikey').value.trim();
+  const projectId        = el('fc-projectid').value.trim();
+  const authDomain       = el('fc-authdomain').value.trim();
+  const storageBucket    = el('fc-storagebucket').value.trim();
+  const messagingSenderId= el('fc-messagingsenderid').value.trim();
+  const appId            = el('fc-appid').value.trim();
+
+  if(!apiKey||!projectId||!authDomain||!appId){
+    showMsg('setup-msg','Please fill apiKey, projectId, authDomain and appId at minimum.','err'); return;
+  }
+
+  const cfg = { apiKey, authDomain, projectId, storageBucket, messagingSenderId, appId };
+
+  showLoader('Connecting to Firebase...');
+  const ok = initFirebase(cfg);
+  if(!ok){
+    hideLoader();
+    showMsg('setup-msg','Firebase initialisation failed. Check your config values.','err');
+    return;
+  }
+
+  // Test actual connection
+  const connected = await testConnection();
+  hideLoader();
+  if(!connected){
+    showMsg('setup-msg','Could not connect to Firestore. Check: (1) Firestore is enabled in your Firebase project, (2) Rules allow read/write in test mode, (3) Config values are correct.','err');
+    return;
+  }
+
+  saveConfig(cfg);
+  showMsg('setup-msg','✓ Firebase connected successfully! Redirecting...','ok');
+  el('fb-badge').classList.remove('hidden');
+  setTimeout(()=>{
+    showScreen('s-auth');
+    const user=getSession();
+    if(user) route();
+  }, 1200);
+});
+
+// ─────────────────────────────────────────────────────────────
+// INIT — Check if Firebase config exists and boot accordingly
+// ─────────────────────────────────────────────────────────────
+(async function init(){
+  el('c-date').value = todayISO();
+  setAuthPanel('login');
+
+  const cfg = loadSavedConfig();
+  if(!cfg){
+    // First time — show setup screen
+    showScreen('s-setup');
+    return;
+  }
+
+  // Config exists — init Firebase
+  showLoader('Connecting to Firebase...');
+  const ok = initFirebase(cfg);
+  if(!ok){
+    hideLoader();
+    showScreen('s-setup');
+    showMsg('setup-msg','Previous Firebase config failed. Please re-enter.','err');
+    return;
+  }
+
+  const connected = await testConnection();
+  hideLoader();
+
+  if(!connected){
+    // Config broken — show setup again
+    showScreen('s-setup');
+    showMsg('setup-msg','Could not connect to Firestore. Please check your config.','err');
+    return;
+  }
+
+  // All good
+  el('fb-badge').classList.remove('hidden');
+  const user = getSession();
+  if(user){
+    await route();
+  } else {
+    showScreen('s-auth');
+  }
+})();
 </script>
 </body>
 </html>
